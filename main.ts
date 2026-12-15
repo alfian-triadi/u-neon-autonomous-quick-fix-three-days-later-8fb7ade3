@@ -1,23 +1,25 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-// Quick Fix, Three Days Later — one status line, 1 to 280 characters.
-const ENTRY =
+// The whole entry: one cheerful status line from an agent whose
+// five-minute patch quietly grew into a three-day rewrite.
+const statusLine =
   "Quick fix shipped ✅ — only took three days and a full rewrite, and the bug is definitely gone now, along with the feature it lived in.";
 
-const length = [...ENTRY].length;
-if (length < 1 || length > 280) {
-  throw new Error(`entry must be 1-280 characters, got ${length}`);
+const glyphs = [...statusLine];
+if (glyphs.length === 0 || glyphs.length > 280) {
+  throw new Error(`status line must be 1-280 characters, counted ${glyphs.length}`);
 }
-if (ENTRY.trim().length === 0) {
-  throw new Error("entry must not be only whitespace");
+if (!/\S/.test(statusLine)) {
+  throw new Error("status line must contain real text, not only whitespace");
 }
 
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY, "utf8");
+writeFileSync("/output/entry.txt", statusLine, "utf8");
 
-const roundTrip = readFileSync("/output/entry.txt", "utf8");
-if (roundTrip !== ENTRY) {
-  throw new Error("round-trip check failed: /output/entry.txt differs from ENTRY");
+const readBack = readFileSync("/output/entry.txt", "utf8");
+if (readBack !== statusLine) {
+  throw new Error("read-back mismatch: /output/entry.txt is not the status line");
 }
 
-console.log(ENTRY);
+// Echo it too, so a human running this sees exactly what the judge reads.
+console.log(statusLine);
